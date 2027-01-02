@@ -36,22 +36,22 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-screen place-items-center px-4">
-      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-[#273449] bg-[#111827] p-6 shadow-2xl sm:p-8">
+      <form onSubmit={submit} className="surface w-full max-w-md rounded-2xl p-6 shadow-xl sm:p-8">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[#6366F1] text-xl font-bold">D</div>
-          <h1 className="text-2xl font-semibold">Welcome to MyDocs</h1>
-          <p className="mt-2 text-sm text-[#9CA3AF]">Sign in to access your documents</p>
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent)] text-xl font-bold text-[var(--accent-foreground)]">D</div>
+          <h1 className="text-2xl font-semibold text-primary">Welcome to DocStore</h1>
+          <p className="mt-2 text-sm text-secondary">Sign in to access your documents</p>
         </div>
-        <label className="block text-sm text-[#9CA3AF]">Email
-          <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mt-2 w-full rounded-lg border border-[#273449] bg-[#0B0F19] px-3 py-2.5 text-white outline-none focus:border-[#6366F1]" />
+        <label className="block text-sm text-secondary">Email
+          <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-control mt-2" />
         </label>
-        <label className="mt-4 block text-sm text-[#9CA3AF]">Password
-          <input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="mt-2 w-full rounded-lg border border-[#273449] bg-[#0B0F19] px-3 py-2.5 text-white outline-none focus:border-[#6366F1]" />
+        <label className="mt-4 block text-sm text-secondary">Password
+          <input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input-control mt-2" />
         </label>
-        <button disabled={loading} className="mt-6 w-full rounded-lg bg-[#6366F1] py-2.5 font-medium transition hover:bg-[#5457d8] disabled:opacity-60">
+        <button disabled={loading} className="button-primary mt-6 w-full disabled:opacity-60">
           {loading ? "Signing in..." : "Sign in"}
         </button>
-        <p className="mt-5 text-center text-sm text-[#9CA3AF]">No account? <Link className="text-[#818CF8]" href="/signup">Create one</Link></p>
+        <p className="mt-5 text-center text-sm text-secondary">No account? <Link className="font-medium text-[var(--accent)]" href="/signup">Create one</Link></p>
       </form>
     </main>
   );

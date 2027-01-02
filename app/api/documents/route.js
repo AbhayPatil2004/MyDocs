@@ -1,6 +1,7 @@
 import { authRequired, unauthorized } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import Document from "@/models/doc.model";
+import mongoose from "mongoose";
 import { uploadDocument } from "@/lib/cloudinary";
 import { ok, fail } from "@/lib/api";
 
@@ -14,13 +15,17 @@ export async function GET(request) {
     const search = searchParams.get("search")?.trim();
     const category = searchParams.get("category");
     const favourite = searchParams.get("favourite");
+    const fileType = searchParams.get("type");
+    const archived = searchParams.get("archived") === "true";
     const sort = searchParams.get("sort") || "newest";
+    const includeSummary = searchParams.get("summary") === "true";
     const page = Math.max(1, Number(searchParams.get("page") || 1));
     const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || 24)));
 
-    const query = { userId, isArchived: false };
+    const query = { userId, isArchived: archived };
     if (category && category !== "All") query.category = category;
     if (favourite === "true") query.isFavourite = true;
+    if (fileType === "PDF" || fileType === "Image") query.fileType = fileType;
     if (search) {
       const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
       query.$or = [
@@ -32,18 +37,65 @@ export async function GET(request) {
       ];
     }
 
-    const sortOption = sort === "oldest"
-      ? { createdAt: 1 }
-      : sort === "alphabetical"
-        ? { name: 1 }
-        : { createdAt: -1 };
+    const sortOptions = {
+      oldest: { createdAt: 1 },
+      name: { name: 1 },
+      alphabetical: { name: 1 },
+      size: { fileSize: -1 },
+      "size-asc": { fileSize: 1 },
+      "size-desc": { fileSize: -1 },
+    };
+    const sortOption = sortOptions[sort] || { createdAt: -1 };
 
-    const [documents, total] = await Promise.all([
+    const [documents, total, aggregates, categoryCounts] = await Promise.all([
       Document.find(query).sort(sortOption).skip((page - 1) * limit).limit(limit),
       Document.countDocuments(query),
+      includeSummary
+        ? Document.aggregate([
+          { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+          {
+            $group: {
+              _id: null,
+              totalDocuments: { $sum: 1 },
+              archivedDocuments: { $sum: { $cond: ["$isArchived", 1, 0] } },
+              favouriteDocuments: {
+                $sum: { $cond: [{ $and: ["$isFavourite", { $ne: ["$isArchived", true] }] }, 1, 0] },
+              },
+              storageUsed: { $sum: "$fileSize" },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              totalDocuments: { $subtract: ["$totalDocuments", "$archivedDocuments"] },
+              archivedDocuments: 1,
+              favouriteDocuments: 1,
+              storageUsed: 1,
+            },
+          },
+        ])
+        : Promise.resolve([]),
+      includeSummary
+        ? Document.aggregate([
+          { $match: { userId: new mongoose.Types.ObjectId(userId), isArchived: archived } },
+          { $group: { _id: "$category", count: { $sum: 1 } } },
+          { $sort: { count: -1, _id: 1 } },
+          { $project: { _id: 0, category: "$_id", count: 1 } },
+        ])
+        : Promise.resolve([]),
     ]);
 
-    return ok({ documents, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+    const response = { documents, pagination: { page, limit, total, pages: Math.ceil(total / limit) } };
+    if (includeSummary) {
+      response.summary = aggregates[0] || {
+        totalDocuments: 0,
+        archivedDocuments: 0,
+        favouriteDocuments: 0,
+        storageUsed: 0,
+      };
+      response.summary.categoryCounts = categoryCounts;
+    }
+    return ok(response);
   } catch (error) {
     console.error("Document list failed:", error);
     return fail("Unable to load documents", 500);

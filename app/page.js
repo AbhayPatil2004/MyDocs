@@ -12,5 +12,5 @@ export default function Home() {
     if (!loading) router.replace(user ? "/dashboard" : "/login");
   }, [loading, user, router]);
 
-  return <main className="grid min-h-screen place-items-center text-sm text-[#9CA3AF]">Loading MyDocs...</main>;
+  return <main className="grid min-h-screen place-items-center text-sm text-secondary">Loading DocStore…</main>;
 }

@@ -4,6 +4,10 @@ MyDocs is a Next.js document vault using MongoDB, JWT authentication, and Cloudi
 
 Document previews and downloads are streamed through authenticated application routes using signed Cloudinary asset-download API requests. Cloudinary URLs and credentials are not sent to the browser.
 
+The workspace renders image previews from that authenticated file route and uses React-PDF/PDF.js to render the first page of PDFs in document cards. Full PDF previews support page navigation and zoom. Uploads accept PDF, JPG/JPEG, PNG, and WEBP files up to 10 MB.
+
+The dashboard storage meter shows actual stored bytes against a clearly labeled 5 GB visual reference. This is a UI scale only; the backend does not enforce an account storage quota.
+
 ## Local setup
 
 1. Copy `.env.local.example` to `.env.local` (or use the existing `.env` file).

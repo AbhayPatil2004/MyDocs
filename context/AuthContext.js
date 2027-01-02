@@ -9,7 +9,6 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   async function refreshUser() {
-    setLoading(true);
     try {
       const response = await fetch("/api/auth/me", { cache: "no-store" });
       if (response.ok) {
@@ -26,7 +25,19 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    refreshUser();
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) {
+          if (active) setUser(null);
+          return;
+        }
+        const data = await response.json();
+        if (active) setUser(data.user);
+      })
+      .catch(() => { if (active) setUser(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   return (

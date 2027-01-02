@@ -1,7 +1,137 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f3f4f6;
+  --preview-bg: #eef0f4;
+  --text: #20232b;
+  --text-muted: #747985;
+  --border: #e5e7eb;
+  --accent: #5b5bd6;
+  --accent-soft: #f0efff;
+  --accent-foreground: #ffffff;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #09090b;
+  --surface: #111113;
+  --surface-muted: #19191c;
+  --preview-bg: #080809;
+  --text: #ededed;
+  --text-muted: #88888f;
+  --border: #27272a;
+  --accent: #ededed;
+  --accent-soft: #202023;
+  --accent-foreground: #09090b;
+}
+
 * { box-sizing: border-box; }
-html { background: #0B0F19; }
-body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
+html { background: var(--background); }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
 button, input, textarea, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
+
+.surface {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.text-primary { color: var(--text); }
+.text-secondary { color: var(--text-muted); }
+.border-subtle { border-color: var(--border); }
+.input-control {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.65rem 0.8rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.input-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.input-control::placeholder { color: var(--text-muted); }
+.button-primary, .button-secondary {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.button-primary { background: var(--accent); color: var(--accent-foreground); }
+.button-primary:hover { filter: brightness(0.96); }
+.button-secondary { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.button-secondary:hover { background: var(--surface-muted); }
+.icon-button {
+  display: inline-grid;
+  height: 2.125rem;
+  width: 2.125rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.icon-button:hover:not(:disabled) { background: var(--surface-muted); color: var(--text); }
+.icon-button:disabled { cursor: not-allowed; opacity: 0.45; }
+.menu-action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.65rem;
+  color: var(--text);
+  font-size: 0.8rem;
+  text-align: left;
+}
+.menu-action:hover { background: var(--surface-muted); }
+.pdf-card-preview .react-pdf__Document,
+.pdf-card-preview .react-pdf__Page {
+  display: flex;
+  justify-content: center;
+}
+.pdf-card-preview .react-pdf__Page__canvas {
+  max-height: 168px;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain;
+  box-shadow: 0 1px 6px #00000020;
+}
+.pdf-viewer .react-pdf__Page__canvas {
+  max-width: 100%;
+  height: auto !important;
+  box-shadow: 0 4px 18px #00000022;
+}
+.pdf-thumbnail .react-pdf__Page__canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
